@@ -12,17 +12,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Crear y compilar app Android con icono
+      - name: Instalar ImageMagick y compilar app Android con icono
         run: |
-          mkdir -p app/www app/assets && cd app
-          cp ../logo.png assets/icon-only.png
-          cp ../logo.png assets/icon-foreground.png
-          cp ../logo.png assets/splash.png
+          sudo apt-get update && sudo apt-get install -y imagemagick
+          mkdir -p app/www && cd app
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
+          npm install @capacitor/core @capacitor/cli @capacitor/android
           node -e "fs.writeFileSync('capacitor.config.json', JSON.stringify({appId:'es.electio.app',appName:'e-Lectio',webDir:'www',server:{url:'https://ai.studio'}}))"
           npx cap add android
-          npx capacitor-assets generate --android --iconBackgroundColor '#2563eb'
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for dir in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d=${dir%%:*}; s=${dir#*:}
+            convert ../logo.png -resize ${s}x${s}! android/app/src/main/res/mipmap-${d}/ic_launcher.png
+            convert ../logo.png -resize ${s}x${s}! android/app/src/main/res/mipmap-${d}/ic_launcher_round.png
+          done
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
