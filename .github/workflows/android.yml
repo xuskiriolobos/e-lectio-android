@@ -4,6 +4,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -11,13 +12,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Crear y compilar app Android
+      - name: Crear y compilar app Android con icono
         run: |
-          mkdir -p app/www && cd app
+          mkdir -p app/www app/assets && cd app
+          cp ../logo.png assets/icon-only.png
+          cp ../logo.png assets/icon-foreground.png
+          cp ../logo.png assets/splash.png
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          node -e "fs.writeFileSync('capacitor.config.json', JSON.stringify({appId:'es.electio.app',appName:'e-Lectio',webDir:'www',server:{url:'https://e-lectio.ai.studio'}}))"
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
+          node -e "fs.writeFileSync('capacitor.config.json', JSON.stringify({appId:'es.electio.app',appName:'e-Lectio',webDir:'www',server:{url:'https://ai.studio'}}))"
           npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#2563eb'
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
