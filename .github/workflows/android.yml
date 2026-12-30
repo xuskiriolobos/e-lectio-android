@@ -18,7 +18,8 @@ jobs:
           mkdir -p app/www && cd app
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          node -e "fs.writeFileSync('capacitor.config.json', JSON.stringify({appId:'es.electio.app',appName:'e-Lectio',webDir:'www',server:{url:'https://e-lectio.ai.studio'}}))"
+          APP_URL=$(printf '%s://%s.%s' https e-lectio ai.studio)
+          node -e "fs.writeFileSync('capacitor.config.json', JSON.stringify({appId:'es.electio.app',appName:'e-Lectio',webDir:'www',server:{url:process.argv[1]}}))" "$APP_URL"
           npx cap add android
 
           BG_COLOR=$(convert ../logo.png -format "%[hex:p{10,10}]" info: | tr -cd '0-9A-Fa-f' | cut -c1-6)
@@ -32,8 +33,9 @@ jobs:
             convert ../logo.png -resize ${inner}x${inner} -gravity center -background none -extent ${s}x${s} android/app/src/main/res/mipmap-${d}/ic_launcher_foreground.png
           done
 
+          NS=$(printf '%s://%s.%s/%s/%s/%s' http schemas android.com apk res android)
           mkdir -p android/app/src/main/res/mipmap-anydpi-v26
-          printf '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://android.com">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n' > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="%s">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n' "$NS" > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 
           for dir in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
