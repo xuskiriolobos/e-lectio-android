@@ -1,4 +1,4 @@
-name: Build Google Play AAB
+name: Build e-Lectio Android
 on: [workflow_dispatch]
 jobs:
   build:
@@ -12,27 +12,54 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Instalar ImageMagick y compilar AAB firmado
+      - name: Instalar ImageMagick y compilar APK y AAB
         run: |
           sudo apt-get update && sudo apt-get install -y imagemagick
           mkdir -p app/www && cd app
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          node -e "fs.writeFileSync('capacitor.config.json', JSON.stringify({appId:'es.electio.app',appName:'e-Lectio',webDir:'www',server:{url:'https://e-lectio.ai.studio'}}))"
+          node -e "fs.writeFileSync('capacitor.config.json', JSON.stringify({appId:'es.electio.app',appName:'e-Lectio',webDir:'www',server:{url:'https://ai.studio'}}))"
           npx cap add android
-          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+
+          BG_COLOR=$(convert ../logo.png -format "%[hex:p{10,10}]" info: | cut -c1-6)
+          mkdir -p android/app/src/main/res/values
+          cat > android/app/src/main/res/values/ic_launcher_background.xml <<EOF
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#${BG_COLOR}</color>
+          </resources>
+          EOF
+
+          for dir in mdpi:108 hdpi:162 xhdpi:216 xxhdpi:324 xxxhdpi:432; do
+            d=${dir%%:*}; s=${dir#*:}
+            inner=$((s * 68 / 100))
+            convert ../logo.png -resize ${inner}x${inner} -gravity center -background none -extent ${s}x${s} android/app/src/main/res/mipmap-${d}/ic_launcher_foreground.png
+          done
+
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://android.com">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          EOF
+          cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+
           for dir in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             d=${dir%%:*}; s=${dir#*:}
             convert ../logo.png -resize ${s}x${s}! android/app/src/main/res/mipmap-${d}/ic_launcher.png
             convert ../logo.png -resize ${s}x${s}! android/app/src/main/res/mipmap-${d}/ic_launcher_round.png
           done
+
           keytool -genkey -v -keystore electio.keystore -alias electio -keyalg RSA -keysize 2048 -validity 10000 -storepass Electio2026! -keypass Electio2026! -dname "CN=e-Lectio, OU=Education, O=e-Lectio, L=Mostoles, S=Madrid, C=ES"
           KEYSTORE_PATH="$PWD/electio.keystore"
           cd android && chmod +x gradlew
-          ./gradlew bundleRelease -Pandroid.injected.signing.store.file="$KEYSTORE_PATH" -Pandroid.injected.signing.store.password=Electio2026! -Pandroid.injected.signing.key.alias=electio -Pandroid.injected.signing.key.password=Electio2026!
+          ./gradlew assembleRelease bundleRelease -Pandroid.injected.signing.store.file="$KEYSTORE_PATH" -Pandroid.injected.signing.store.password=Electio2026! -Pandroid.injected.signing.key.alias=electio -Pandroid.injected.signing.key.password=Electio2026!
       - uses: actions/upload-artifact@v4
         with:
-          name: e-Lectio-GooglePlay
+          name: e-Lectio-Android
           path: |
+            app/android/app/build/outputs/apk/release/app-release.apk
             app/android/app/build/outputs/bundle/release/app-release.aab
             app/electio.keystore
