@@ -18,7 +18,7 @@ jobs:
           mkdir -p app/www && cd app
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          node -e "fs.writeFileSync('capacitor.config.json', JSON.stringify({appId:'es.electio.app',appName:'e-Lectio',webDir:'www',server:{url:'https://ai.studio'}}))"
+          node -e "fs.writeFileSync('capacitor.config.json', JSON.stringify({appId:'es.electio.app',appName:'e-Lectio',webDir:'www',server:{url:'https://e-lectio.ai.studio'}}))"
           npx cap add android
 
           BG_COLOR=$(convert ../logo.png -format "%[hex:p{10,10}]" info: | tr -cd '0-9A-Fa-f' | cut -c1-6)
