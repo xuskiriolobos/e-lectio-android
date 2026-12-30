@@ -21,14 +21,10 @@ jobs:
           node -e "fs.writeFileSync('capacitor.config.json', JSON.stringify({appId:'es.electio.app',appName:'e-Lectio',webDir:'www',server:{url:'https://ai.studio'}}))"
           npx cap add android
 
-          BG_COLOR=$(convert ../logo.png -format "%[hex:p{10,10}]" info: | cut -c1-6)
+          BG_COLOR=$(convert ../logo.png -format "%[hex:p{10,10}]" info: | tr -cd '0-9A-Fa-f' | cut -c1-6)
+          if [ ${#BG_COLOR} -ne 6 ]; then BG_COLOR="1E40AF"; fi
           mkdir -p android/app/src/main/res/values
-          cat > android/app/src/main/res/values/ic_launcher_background.xml <<EOF
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <color name="ic_launcher_background">#${BG_COLOR}</color>
-          </resources>
-          EOF
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#%s</color>\n</resources>\n' "$BG_COLOR" > android/app/src/main/res/values/ic_launcher_background.xml
 
           for dir in mdpi:108 hdpi:162 xhdpi:216 xxhdpi:324 xxxhdpi:432; do
             d=${dir%%:*}; s=${dir#*:}
@@ -37,13 +33,7 @@ jobs:
           done
 
           mkdir -p android/app/src/main/res/mipmap-anydpi-v26
-          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://android.com">
-              <background android:drawable="@color/ic_launcher_background"/>
-              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-          </adaptive-icon>
-          EOF
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://android.com">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n' > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 
           for dir in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
