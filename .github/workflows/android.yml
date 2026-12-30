@@ -22,14 +22,12 @@ jobs:
           node -e "fs.writeFileSync('capacitor.config.json', JSON.stringify({appId:'es.electio.app',appName:'e-Lectio',webDir:'www',server:{url:process.argv[1]}}))" "$APP_URL"
           npx cap add android
 
-          BG_COLOR=$(convert ../logo.png -format "%[hex:p{10,10}]" info: | tr -cd '0-9A-Fa-f' | cut -c1-6)
-          if [ ${#BG_COLOR} -ne 6 ]; then BG_COLOR="1E40AF"; fi
           mkdir -p android/app/src/main/res/values
-          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#%s</color>\n</resources>\n' "$BG_COLOR" > android/app/src/main/res/values/ic_launcher_background.xml
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0044CC</color>\n</resources>\n' > android/app/src/main/res/values/ic_launcher_background.xml
 
           for dir in mdpi:108 hdpi:162 xhdpi:216 xxhdpi:324 xxxhdpi:432; do
             d=${dir%%:*}; s=${dir#*:}
-            inner=$((s * 68 / 100))
+            inner=$((s * 76 / 100))
             convert ../logo.png -resize ${inner}x${inner} -gravity center -background none -extent ${s}x${s} android/app/src/main/res/mipmap-${d}/ic_launcher_foreground.png
           done
 
