@@ -21,6 +21,7 @@ jobs:
           APP_URL=$(printf '%s://%s.%s' https e-lectio ai.studio)
           node -e "fs.writeFileSync('capacitor.config.json', JSON.stringify({appId:'es.electio.app',appName:'e-Lectio',webDir:'www',server:{url:process.argv[1]}}))" "$APP_URL"
           npx cap add android
+          sed -i 's/minSdkVersion = 23/minSdkVersion = 24/g; s/minSdkVersion 23/minSdkVersion 24/g' android/variables.gradle android/app/build.gradle
 
           mkdir -p android/app/src/main/res/values
           printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0044CC</color>\n</resources>\n' > android/app/src/main/res/values/ic_launcher_background.xml
