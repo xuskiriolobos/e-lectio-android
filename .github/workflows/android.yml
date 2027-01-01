@@ -43,7 +43,7 @@ jobs:
             convert ../logo.png -resize ${s}x${s}! android/app/src/main/res/mipmap-${d}/ic_launcher_round.png
           done
 
-          cp ../electio.keystore ./electio.keystore
+          keytool -genkey -v -keystore electio.keystore -alias electio -keyalg RSA -keysize 2048 -validity 10000 -storepass Electio2026! -keypass Electio2026! -dname "CN=e-Lectio, OU=Education, O=e-Lectio, L=Mostoles, S=Madrid, C=ES"
           KEYSTORE_PATH="$PWD/electio.keystore"
           keytool -export -rfc -keystore "$KEYSTORE_PATH" -alias electio -storepass Electio2026! -file upload_certificate.pem
           cd android && chmod +x gradlew
