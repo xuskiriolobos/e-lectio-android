@@ -43,7 +43,7 @@ jobs:
             convert ../logo.png -resize ${s}x${s}! android/app/src/main/res/mipmap-${d}/ic_launcher_round.png
           done
 
-          keytool -genkey -v -keystore electio.keystore -alias electio -keyalg RSA -keysize 2048 -validity 10000 -storepass Electio2026! -keypass Electio2026! -dname "CN=e-Lectio, OU=Education, O=e-Lectio, L=Mostoles, S=Madrid, C=ES"
+          cp ../electio.keystore ./electio.keystore
           KEYSTORE_PATH="$PWD/electio.keystore"
           cd android && chmod +x gradlew
           ./gradlew assembleRelease bundleRelease -Pandroid.injected.signing.store.file="$KEYSTORE_PATH" -Pandroid.injected.signing.store.password=Electio2026! -Pandroid.injected.signing.key.alias=electio -Pandroid.injected.signing.key.password=Electio2026!
